@@ -11,10 +11,8 @@ when:
 
 steps:
   lint:
-    image: ghcr.io/astral-sh/uv@sha256:7e6ab7c586d3c3f04c87402afbd6ff91173fc7b127f4ee76e89c57e95a7cfca6
+    image: docker.io/library/python@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135
     commands:
-      - uv python install 3.13
-      - export PATH="$(uv python dir --bin):$PATH"
-      - uv venv --python 3.13 .venv
-      - uv pip install --python .venv/bin/python -r test-requirements.txt
+      - python -m venv .venv
+      - .venv/bin/python -m pip install -r test-requirements.txt
       - .venv/bin/python -m tox -e lint
