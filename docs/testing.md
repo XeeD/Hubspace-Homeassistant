@@ -206,8 +206,10 @@ publishing releases or requiring publisher credentials. The `lint` workflow
 runs the existing `tox -e lint` entrypoint. The `ci` workflow keeps the current
 HA/Python range dynamic by using `scripts/phcc_matrix.py` and the tox plugin,
 then runs the same tox environments. These workflows can run in parallel.
-Woodpecker runs the test matrix as one tox workflow rather than separate
-GitHub jobs, so per-environment job and artifact views are not retained.
+Woodpecker runs up to two tox environments at a time and reports each
+environment's result in the workflow log. GitHub transfers its generated
+phcc index between jobs as an artifact. Woodpecker uses the same generated
+index within its workflow workspace.
 
 The CI workflow listens for pull requests, pushes to `main`, manual runs, and
 the `hubspace-weekly` cron. Hassfest and HACS validation listen for pushes,
@@ -215,7 +217,8 @@ pull requests, and their named daily crons; HACS also supports manual runs.
 Woodpecker cron schedules are configured on the server, not in these files.
 HACS requires GitHub authentication even with PR comments disabled. Configure
 `hubspace_hacs_read` with a read-only identity for this public fork. Keep
-write permissions and private repository access outside this worker.
+write permissions and private repository access outside this worker. HACS
+validates the exact event SHA and Woodpecker reports its result on GitHub.
 All workflows request the dedicated
 `woodpecker-hubspace` pool. Server-side repository and agent filters and the
 Woodpecker fork-approval policy must be set before any workflow can run safely.

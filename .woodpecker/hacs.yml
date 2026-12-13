@@ -18,12 +18,11 @@ steps:
     image: ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1
     entrypoint: ["python3", "/hacs/action.py"]
     environment:
-      GITHUB_TOKEN:
+      INPUT_GITHUB_TOKEN:
         from_secret: hubspace_hacs_read
       GITHUB_WORKSPACE: /github/workspace
       GITHUB_REPOSITORY: XeeD/Hubspace-Homeassistant
-      GITHUB_EVENT_NAME: ${CI_PIPELINE_EVENT}
-      GITHUB_REF: ${CI_COMMIT_REF}
+      REPOSITORY_REF: ${CI_COMMIT_SHA}
       INPUT_CATEGORY: integration
       INPUT_COMMENT: "false"
       INPUT_REPOSITORY: XeeD/Hubspace-Homeassistant
