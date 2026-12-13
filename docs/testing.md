@@ -128,7 +128,10 @@ Builds and maintains the mapping from HA month → phcc version range → tox en
 
 **Index cache:** `.tox/phcc_version_index.json` (gitignored). Stores phcc → HA mappings and cached `Requires-Python` per HA release. First run or `--refresh` contacts PyPI; later runs are incremental.
 
-**`PHCC_INDEX_OFFLINE=1`:** use the on-disk index only (no PyPI list or metadata fetch). CI matrix jobs set this after downloading the index from **matrix-prep**.
+**`PHCC_INDEX_OFFLINE=1`:** read the prepared index without rewriting it or
+querying PyPI for a fresh index. GitHub matrix jobs set this after downloading
+the index from **matrix-prep**. Woodpecker tox jobs share one prepared index in
+the workflow workspace.
 
 ### `scripts/tox_ha_install.py`
 

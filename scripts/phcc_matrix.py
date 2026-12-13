@@ -456,7 +456,7 @@ def update_version_index_from_pypi(*, force: bool = False) -> VersionIndex:
         _backfill_ha_python_requires(
             versions, ha_python_requires, min_month=min_month, max_month=max_month
         )
-    save_version_index(versions, ha_python_requires)
+        save_version_index(versions, ha_python_requires)
     return {"versions": versions, "ha_python_requires": ha_python_requires}
 
 
