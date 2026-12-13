@@ -1,0 +1,25 @@
+labels:
+  pool: woodpecker-hubspace
+
+workspace:
+  base: /github
+  path: workspace
+
+when:
+  - event: [push, pull_request]
+  - event: manual
+  - event: cron
+    cron: hubspace-daily-hacs
+
+steps:
+  validate:
+    image: ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1
+    entrypoint: ["python3", "/hacs/action.py"]
+    environment:
+      GITHUB_WORKSPACE: /github/workspace
+      GITHUB_REPOSITORY: XeeD/Hubspace-Homeassistant
+      GITHUB_EVENT_NAME: ${CI_PIPELINE_EVENT}
+      GITHUB_REF: ${CI_COMMIT_REF}
+      INPUT_CATEGORY: integration
+      INPUT_COMMENT: "false"
+      INPUT_REPOSITORY: XeeD/Hubspace-Homeassistant

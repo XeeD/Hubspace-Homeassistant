@@ -1,0 +1,19 @@
+labels:
+  pool: woodpecker-hubspace
+
+when:
+  - event: pull_request
+  - event: manual
+  - event: push
+    branch: main
+  - event: cron
+    cron: hubspace-weekly
+
+steps:
+  lint:
+    image: ghcr.io/astral-sh/uv@sha256:7e6ab7c586d3c3f04c87402afbd6ff91173fc7b127f4ee76e89c57e95a7cfca6
+    commands:
+      - uv python install 3.13
+      - export PATH="$(uv python dir --bin):$PATH"
+      - uv pip install --python "$(uv python find 3.13)" -r test-requirements.txt
+      - python3.13 -m tox -e lint

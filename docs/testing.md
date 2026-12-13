@@ -198,3 +198,25 @@ New env names (e.g. `py315-ha202607`) appear automatically once step 1 is in pla
 | PyPI unreachable / offline                                      | Reuse `.tox/phcc_version_index.json` if present; build index once online. `--refresh` needs network                                                                                             |
 | Wrong `aioafero` in tox (missing `gather_discovery_data`, etc.) | Stale env from before `toxfile.py` wired manifest into `deps`; run tox once (install reruns) or `tox … --recreate` if needed. Changing `manifest.json` should invalidate install automatically. |
 | `… is not a valid editable requirement` for local `../aioafero` | Fixed by expanding `-e /path` into two pip argv tokens in `tox_ha_install.py`. Recreate the env after pulling that fix.                                                                         |
+
+## Woodpecker validation candidate
+
+The `.woodpecker/` workflows mirror the GitHub validation entrypoints without
+publishing releases or requiring publisher credentials. The `lint` workflow
+runs the existing `tox -e lint` entrypoint. The `ci` workflow keeps the current
+HA/Python range dynamic by using `scripts/phcc_matrix.py` and the tox plugin,
+then runs the same tox environments. These workflows can run in parallel.
+Woodpecker runs the test matrix as one tox workflow rather than separate
+GitHub jobs, so per-environment job and artifact views are not retained.
+
+The CI workflow listens for pull requests, pushes to `main`, manual runs, and
+the `hubspace-weekly` cron. Hassfest and HACS validation listen for pushes,
+pull requests, and their named daily crons; HACS also supports manual runs.
+Woodpecker cron schedules are configured on the server, not in these files.
+The official HACS image runs with PR comments disabled, so it does not require
+a GitHub token. All workflows request the dedicated
+`woodpecker-hubspace` pool. Server-side repository and agent filters and the
+Woodpecker fork-approval policy must be set before any workflow can run safely.
+
+These files are a validation candidate. They do not replace GitHub Actions or
+establish that Woodpecker is enabled for this repository.
