@@ -1,3 +1,4 @@
+---
 labels:
   pool: woodpecker-hubspace
 
@@ -12,5 +13,5 @@ when:
 
 steps:
   validate:
-    image: ghcr.io/home-assistant/hassfest@sha256:21979164a54e845adcc8e9683fa8c58c88e5ded5ea2d9ae47c64e92c8fa041f5
+    image: ghcr.io/home-assistant/hassfest@sha256:21979164a54e845adcc8e9683fa8c58c88e5ded5ea2d9ae47c64e92c8fa041f5  # yamllint disable-line rule:line-length
     entrypoint: ["/usr/src/homeassistant/script/hassfest/docker/entrypoint.sh"]

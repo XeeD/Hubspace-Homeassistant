@@ -1,3 +1,4 @@
+---
 labels:
   pool: woodpecker-hubspace
 
@@ -13,7 +14,7 @@ when:
 
 steps:
   validate:
-    image: ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1
+    image: ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1  # yamllint disable-line rule:line-length
     entrypoint: ["python3", "/hacs/action.py"]
     environment:
       GITHUB_TOKEN:
