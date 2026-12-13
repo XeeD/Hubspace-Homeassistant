@@ -26,4 +26,4 @@ steps:
         .venv/bin/python -m pip install -r test-requirements.txt
         .venv/bin/python scripts/phcc_matrix.py --github-matrix
         export PHCC_INDEX_OFFLINE=1
-        .venv/bin/python -m tox run-parallel -p auto -o --skip-env lint
+        .venv/bin/python -m tox run-parallel -p 2 -o --skip-env lint
