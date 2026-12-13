@@ -15,5 +15,6 @@ steps:
     commands:
       - uv python install 3.13
       - export PATH="$(uv python dir --bin):$PATH"
-      - uv pip install --python "$(uv python find 3.13)" -r test-requirements.txt
-      - python3.13 -m tox -e lint
+      - uv venv --python 3.13 .venv
+      - uv pip install --python .venv/bin/python -r test-requirements.txt
+      - .venv/bin/python -m tox -e lint
