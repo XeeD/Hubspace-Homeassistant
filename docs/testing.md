@@ -203,13 +203,15 @@ New env names (e.g. `py315-ha202607`) appear automatically once step 1 is in pla
 
 The `.woodpecker/` workflows mirror the GitHub validation entrypoints without
 publishing releases or requiring publisher credentials. The `lint` workflow
-runs the existing `tox -e lint` entrypoint. The `ci` workflow keeps the current
-HA/Python range dynamic by using `scripts/phcc_matrix.py` and the tox plugin,
-then runs the same tox environments. These workflows can run in parallel.
-Woodpecker runs up to two tox environments at a time and reports each
-environment's result in the workflow log. GitHub transfers its generated
-phcc index between jobs as an artifact. Woodpecker uses the same generated
-index within its workflow workspace.
+runs the existing `tox -e lint` entrypoint. The `ci` workflow generates the
+same matrix as GitHub once with `scripts/phcc_matrix.py --github-matrix`. It
+keeps the pinned Python 3.13 image and uses pinned uv to install any missing
+Python versions named in that matrix. It runs the listed tox environments
+against the generated phcc index in offline mode. These workflows can run in
+parallel. Woodpecker runs up to two tox environments at a time and reports
+each environment's result in the workflow log. GitHub transfers its generated
+phcc index between jobs as an artifact. Woodpecker keeps the index in its
+workflow workspace.
 
 The CI workflow listens for pull requests, pushes to `main`, manual runs, and
 the `hubspace-weekly` cron. Hassfest and HACS validation listen for pushes,
