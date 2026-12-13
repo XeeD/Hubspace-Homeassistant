@@ -7,7 +7,7 @@ workspace:
   path: workspace
 
 when:
-  - event: [push, pull_request]
+  - event: [push, tag, pull_request]
   - event: cron
     cron: hubspace-daily-hassfest
 

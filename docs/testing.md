@@ -213,12 +213,12 @@ index within its workflow workspace.
 
 The CI workflow listens for pull requests, pushes to `main`, manual runs, and
 the `hubspace-weekly` cron. Hassfest and HACS validation listen for pushes,
-pull requests, and their named daily crons; HACS also supports manual runs.
+tags, pull requests and their daily crons. HACS also supports manual runs.
 Woodpecker cron schedules are configured on the server, not in these files.
-HACS requires GitHub authentication even with PR comments disabled. Configure
-`hubspace_hacs_read` with a read-only identity for this public fork. Keep
-write permissions and private repository access outside this worker. HACS
-validates the exact event SHA and Woodpecker reports its result on GitHub.
+HACS requires GitHub authentication. Qualify a read-only identity for this
+public fork and verify that other workflows cannot read the credential before
+enabling HACS. The HACS workflow uses the tag name for tag events and the event
+SHA for other runs. Woodpecker reports its result on GitHub.
 All workflows request the dedicated
 `woodpecker-hubspace` pool. Server-side repository and agent filters and the
 Woodpecker fork-approval policy must be set before any workflow can run safely.
