@@ -12,7 +12,8 @@ when:
 
 steps:
   lint:
-    image: docker.io/library/python@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: docker.io/library/python@sha256:24350ce1cdf71fde4eb3d42047cb2e822b461d9ec32308138e0fec7d450c4135
     commands:
       - python -m venv .venv
       - .venv/bin/python -m pip install -r test-requirements.txt
