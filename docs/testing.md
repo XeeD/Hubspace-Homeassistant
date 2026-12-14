@@ -128,7 +128,10 @@ Builds and maintains the mapping from HA month → phcc version range → tox en
 
 **Index cache:** `.tox/phcc_version_index.json` (gitignored). Stores phcc → HA mappings and cached `Requires-Python` per HA release. First run or `--refresh` contacts PyPI; later runs are incremental.
 
-**`PHCC_INDEX_OFFLINE=1`:** use the on-disk index only (no PyPI list or metadata fetch). CI matrix jobs set this after downloading the index from **matrix-prep**.
+**`PHCC_INDEX_OFFLINE=1`:** read the prepared index without rewriting it or
+querying PyPI for a fresh index. GitHub matrix jobs set this after downloading
+the index from **matrix-prep**. Woodpecker tox jobs share one prepared index in
+the workflow workspace.
 
 ### `scripts/tox_ha_install.py`
 
@@ -198,3 +201,32 @@ New env names (e.g. `py315-ha202607`) appear automatically once step 1 is in pla
 | PyPI unreachable / offline                                      | Reuse `.tox/phcc_version_index.json` if present; build index once online. `--refresh` needs network                                                                                             |
 | Wrong `aioafero` in tox (missing `gather_discovery_data`, etc.) | Stale env from before `toxfile.py` wired manifest into `deps`; run tox once (install reruns) or `tox … --recreate` if needed. Changing `manifest.json` should invalidate install automatically. |
 | `… is not a valid editable requirement` for local `../aioafero` | Fixed by expanding `-e /path` into two pip argv tokens in `tox_ha_install.py`. Recreate the env after pulling that fix.                                                                         |
+
+## Woodpecker validation candidate
+
+The `.woodpecker/` workflows mirror the GitHub validation entrypoints without
+publishing releases or requiring publisher credentials. The `lint` workflow
+runs the existing `tox -e lint` entrypoint. The `ci` workflow generates the
+same matrix as GitHub once with `scripts/phcc_matrix.py --github-matrix`. It
+keeps the pinned Python 3.13 image and uses pinned uv to install any missing
+Python versions named in that matrix. It runs the listed tox environments
+against the generated phcc index in offline mode. These workflows can run in
+parallel. Woodpecker runs up to two tox environments at a time and reports
+each environment's result in the workflow log. GitHub transfers its generated
+phcc index between jobs as an artifact. Woodpecker keeps the index in its
+workflow workspace.
+
+The CI workflow listens for pull requests, pushes to `main`, manual runs, and
+the `hubspace-weekly` cron. Hassfest and HACS validation listen for pushes,
+tags, pull requests and their daily crons. HACS also supports manual runs.
+Woodpecker cron schedules are configured on the server, not in these files.
+HACS requires GitHub authentication. Qualify a read-only identity for this
+public fork and verify that other workflows cannot read the credential before
+enabling HACS. The HACS workflow uses the tag name for tag events and the event
+SHA for other runs. Woodpecker reports its result on GitHub.
+All workflows request the dedicated
+`woodpecker-hubspace` pool. Server-side repository and agent filters and the
+Woodpecker fork-approval policy must be set before any workflow can run safely.
+
+These files are a validation candidate. They do not replace GitHub Actions or
+establish that Woodpecker is enabled for this repository.
