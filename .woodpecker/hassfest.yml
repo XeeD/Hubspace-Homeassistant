@@ -1,0 +1,37 @@
+# Requires a dedicated Docker worker without host mounts or secrets.
+when:
+  - event: [push, pull_request]
+  - event: cron
+    cron: hubspace-hassfest-daily
+    branch: main
+
+# The clone plugin uses /woodpecker/workspace. The same pipeline volume
+# is mounted at /github/workspace for the official hassfest entrypoint.
+workspace:
+  base: /github
+  path: workspace
+
+clone:
+  - name: event-commit
+    image: docker.io/woodpeckerci/plugin-git:2.12.1
+    settings: &git-settings
+      depth: 2
+      partial: false
+      lfs: false
+      umask: "022"
+    when:
+      - event: [push, cron]
+  - name: merge-ref
+    image: docker.io/woodpeckerci/plugin-git:2.12.1
+    settings:
+      <<: *git-settings
+      ref: ${CI_COMMIT_REF}
+    when:
+      - event: pull_request
+
+steps:
+  - name: hassfest
+    image: ghcr.io/home-assistant/hassfest@sha256:21979164a54e845adcc8e9683fa8c58c88e5ded5ea2d9ae47c64e92c8fa041f5
+    # Preserve the image entrypoint and keep this step outside plugin handling.
+    entrypoint:
+      - /usr/src/homeassistant/script/hassfest/docker/entrypoint.sh

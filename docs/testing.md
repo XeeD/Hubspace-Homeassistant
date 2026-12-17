@@ -198,3 +198,14 @@ New env names (e.g. `py315-ha202607`) appear automatically once step 1 is in pla
 | PyPI unreachable / offline                                      | Reuse `.tox/phcc_version_index.json` if present; build index once online. `--refresh` needs network                                                                                             |
 | Wrong `aioafero` in tox (missing `gather_discovery_data`, etc.) | Stale env from before `toxfile.py` wired manifest into `deps`; run tox once (install reruns) or `tox … --recreate` if needed. Changing `manifest.json` should invalidate install automatically. |
 | `… is not a valid editable requirement` for local `../aioafero` | Fixed by expanding `-e /path` into two pip argv tokens in `tox_ha_install.py`. Recreate the env after pulling that fix.                                                                         |
+
+### Woodpecker hassfest qualification
+
+The proposed `.woodpecker/hassfest.yml` runs the official hassfest entrypoint
+on pushes and pull requests. Its daily midnight UTC schedule requires a
+separate `hubspace-hassfest-daily` cron registration on `main`. Keep GitHub
+Actions enabled until the isolated worker and exact revision behavior have
+been verified. The workflow uses the pipeline workspace volume at
+`/github/workspace` and pins the official image by digest. It requires no
+host mounts, privileged steps, or secrets. HACS validation remains separate
+and requires its own authorization and parity evidence.
