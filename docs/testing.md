@@ -209,3 +209,10 @@ been verified. The workflow uses the pipeline workspace volume at
 `/github/workspace` and pins the official image by digest. It requires no
 host mounts, privileged steps, or secrets. HACS validation remains separate
 and requires its own authorization and parity evidence.
+
+Both workflows require the Docker backend and the `woodpecker-hubspace` pool.
+Before enrollment, review the server binding
+`!repo=XeeD/Hubspace-Homeassistant,!pool=woodpecker-hubspace` and verify the
+immutable GitHub repository ID is `1408103510`. Use an isolated worker without
+trust, privileges, host mounts, or worker secrets. Per-environment required
+check reporting and parallel timing still need comparison with GitHub Actions.

@@ -1,4 +1,8 @@
 # Requires a dedicated Docker worker without host mounts or secrets.
+labels:
+  backend: docker
+  pool: woodpecker-hubspace
+
 when:
   - event: [push, pull_request]
   - event: cron
