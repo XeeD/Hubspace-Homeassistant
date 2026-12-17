@@ -1,0 +1,61 @@
+# Qualification requires a dedicated Docker worker without host mounts or secrets.
+when:
+  - event: [pull_request, manual]
+  - event: push
+    branch: main
+  - event: cron
+    cron: hubspace-weekly
+    branch: main
+
+clone:
+  - name: event-commit
+    image: docker.io/woodpeckerci/plugin-git:2.12.1
+    settings: &git-settings
+      depth: 2
+      partial: false
+      lfs: false
+      umask: "022"
+    when:
+      - event: [push, manual, cron]
+  - name: merge-ref
+    image: docker.io/woodpeckerci/plugin-git:2.12.1
+    settings:
+      <<: *git-settings
+      ref: ${CI_COMMIT_REF}
+    when:
+      - event: pull_request
+
+steps:
+  - name: lint
+    image: python:3.13-bookworm
+    depends_on: []
+    commands:
+      - |
+        set -eu
+        if [ "$CI_PIPELINE_EVENT" = "pull_request" ]; then
+          test "$(git rev-parse HEAD^2)" = "$CI_COMMIT_SHA"
+        else
+          test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+        fi
+        python -m pip install -r test-requirements.txt
+        tox -e lint
+
+  - name: homeassistant
+    image: python:3.13-bookworm
+    depends_on: []
+    commands:
+      - |
+        set -eu
+        if [ "$CI_PIPELINE_EVENT" = "pull_request" ]; then
+          test "$(git rev-parse HEAD^2)" = "$CI_COMMIT_SHA"
+        else
+          test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+        fi
+        python -m pip install 'uv==0.9.6' -r test-requirements.txt
+        matrix=$(python scripts/phcc_matrix.py --github-matrix)
+        versions=$(printf '%s\n' "$matrix" | grep -oE '"python": "[0-9]+\.[0-9]+"' | cut -d '"' -f 4 | sort -u)
+        test -n "$versions"
+        export PATH="$HOME/.local/bin:$PATH"
+        uv python install $versions
+        export PHCC_INDEX_OFFLINE=1
+        tox run-parallel -p 1 -o --skip-env lint
