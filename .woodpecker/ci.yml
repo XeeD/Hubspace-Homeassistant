@@ -1,4 +1,5 @@
-# Qualification requires a dedicated Docker worker without host mounts or secrets.
+---
+# Requires a dedicated Docker worker without host mounts or secrets.
 labels:
   backend: docker
   pool: woodpecker-hubspace
@@ -57,7 +58,8 @@ steps:
         fi
         python -m pip install 'uv==0.9.6' -r test-requirements.txt
         matrix=$(python scripts/phcc_matrix.py --github-matrix)
-        versions=$(printf '%s\n' "$matrix" | grep -oE '"python": "[0-9]+\.[0-9]+"' | cut -d '"' -f 4 | sort -u)
+        versions=$(printf '%s\n' "$matrix" |
+          grep -oE '"python": "[0-9]+\.[0-9]+"' | cut -d '"' -f 4 | sort -u)
         test -n "$versions"
         export PATH="$HOME/.local/bin:$PATH"
         uv python install $versions
